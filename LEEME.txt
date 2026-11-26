@@ -1,0 +1,13 @@
+CLAQUETA - instalación como app sin conexión
+
+Para instalarla en Android o en el portátil hay que servir esta carpeta por HTTPS
+(el navegador solo permite instalar apps y usar MIDI desde páginas seguras).
+Opciones gratuitas: GitHub Pages, Netlify Drop (arrastrar la carpeta) o Cloudflare Pages.
+
+1. Sube los 5 archivos de esta carpeta tal cual.
+2. Abre la dirección en Chrome (Android o portátil).
+3. Menú de Chrome > "Instalar aplicación" / "Añadir a pantalla de inicio".
+4. A partir de ahí funciona sin conexión. Los setlists se guardan en cada dispositivo;
+   usa Ajustes > Exportar/Importar para pasarlos de uno a otro.
+
+En el portátil también puedes abrir index.html directamente con doble clic, sin instalar nada.
