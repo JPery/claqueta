@@ -267,7 +267,7 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
       <label class="check" for="sOnly" style="align-self:end"><input type="checkbox" id="sOnly"><span>Solo la cuenta: parar al terminarla</span></label>
     </div>
     <div id="sParts" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="hint">El BPM cuenta cada tiempo del compás. Toca los círculos para cambiar cada tiempo: normal, acento o silencio. Para practicar solo con el contratiempo, activa Contratiempo y pon los tiempos en silencio. El porcentaje calcula el tempo de una sección a partir del de la anterior (150 % de 80 son 120 BPM); si después cambias la anterior, vuelve a escribirlo. La transición acelera o frena poco a poco durante los últimos compases de una sección, para llegar al tempo de la siguiente justo en su primer tiempo. Con varias secciones, la última puede dejarse en 0 compases para que suene hasta parar.</div>
+    <div class="hint">El BPM cuenta cada tiempo del compás. Toca los círculos para cambiar cada tiempo: normal, acento o silencio. Para practicar solo con el contratiempo, activa Contratiempo y pon los tiempos en silencio. El porcentaje calcula el tempo de una sección a partir del de la anterior (150 % de 80 son 120 BPM, redondeado a BPM enteros); si después cambias la anterior, vuelve a escribirlo. La transición acelera o frena poco a poco durante los últimos compases de una sección, para llegar al tempo de la siguiente justo en su primer tiempo. Con varias secciones, la última puede dejarse en 0 compases para que suene hasta parar.</div>
     <button class="btn" id="sAddPart" type="button">+ Añadir sección con otro tempo o compás</button>
     <div class="dlg-foot">
       <span class="row"><button class="btn danger" id="sDel" type="button">Eliminar</button><button class="btn" id="sDup" type="button">Duplicar</button></span>
@@ -314,7 +314,7 @@ function newPart(o) {
 }
 function fixPart(p) {
   p.name = String(p.name || '');
-  p.bpm = clamp(Number(p.bpm) || 120, 30, 300);
+  p.bpm = clamp(Math.round(Number(p.bpm)) || 120, 30, 300);   // siempre BPM enteros
   p.beats = clamp(Math.round(Number(p.beats) || 4), 1, 16);
   p.denom = [2, 4, 8, 16].includes(Number(p.denom)) ? Number(p.denom) : 4;
   p.subdiv = [1, 2, 3, 4].includes(Number(p.subdiv)) ? Number(p.subdiv) : 1;
@@ -525,7 +525,7 @@ function selectSong(i) {
 function setBpm(v) {
   const s = curSong(); if (!s) return;
   const p = (s.parts[viewPart] || s.parts[0]);
-  p.bpm = clamp(Math.round(v * 10) / 10, 30, 300); save();
+  p.bpm = clamp(Math.round(v), 30, 300); save();
   $('bpm').textContent = fmtBpm(p.bpm);
   renderParts(); renderSongs();
   if (!run && !paused) $('status').textContent = songMeta(s);
@@ -724,7 +724,7 @@ function renderDraftParts() {
       '<div class="pgrid">' +
       (multi ? '<label class="field" for="' + id + 'name" style="grid-column:span 2">Nombre<input type="text" id="' + id + 'name" data-f="name" value="' + esc(p.name) + '" placeholder="Estrofa, estribillo…" autocomplete="off"></label>' +
         '<label class="field" for="' + id + 'bars" style="grid-column:span 2">Compases (0 = hasta parar)<input type="number" id="' + id + 'bars" data-f="bars" min="0" max="999" step="1" value="' + p.bars + '" inputmode="numeric"></label>' : '') +
-      '<div class="field" style="grid-column:span 2"><label for="' + id + 'bpm">BPM</label><span class="sig"><button type="button" class="btn" data-bpm="-5" aria-label="Bajar cinco BPM">−5</button><input type="number" id="' + id + 'bpm" data-f="bpm" min="30" max="300" step="0.1" value="' + p.bpm + '" inputmode="decimal"><button type="button" class="btn" data-bpm="5" aria-label="Subir cinco BPM">+5</button></span></div>' +
+      '<div class="field" style="grid-column:span 2"><label for="' + id + 'bpm">BPM</label><span class="sig"><button type="button" class="btn" data-bpm="-5" aria-label="Bajar cinco BPM">−5</button><input type="number" id="' + id + 'bpm" data-f="bpm" min="30" max="300" step="1" value="' + p.bpm + '" inputmode="numeric"><button type="button" class="btn" data-bpm="5" aria-label="Subir cinco BPM">+5</button></span></div>' +
       (i > 0 ? '<label class="field" for="' + id + 'pct" style="grid-column:span 2">% del tempo de la sección anterior<input type="number" id="' + id + 'pct" data-f="pct" min="10" max="1000" step="1" value="' + pctOf(i) + '" inputmode="decimal"></label>' : '') +
       '<label class="field" for="' + id + 'beats" style="grid-column:span 2">Compás<span class="sig"><select id="' + id + 'beats" data-f="beats">' + opt([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], p.beats) + '</select>/<select id="' + id + 'denom" data-f="denom" aria-label="Figura">' + opt([2,4,8,16], p.denom) + '</select></span></label>' +
       '<label class="field" for="' + id + 'sub" style="grid-column:span 2">Subdivisión<select id="' + id + 'sub" data-f="subdiv">' + opt([1,2,3,4], p.subdiv, v => ['Sin subdividir','Corcheas (2 por tiempo)','Tresillos (3 por tiempo)','Semicorcheas (4 por tiempo)'][v - 1]) + '</select></label>' +
@@ -739,7 +739,7 @@ $('sParts').addEventListener('change', e => {
   if (f === 'off') { p.off = e.target.checked; return; }
   if (f === 'pct') {
     const v = Number(String(e.target.value).replace(',', '.'));
-    if (v > 0) { p.bpm = draft.parts[+card.dataset.i - 1].bpm * v / 100; p.bpm = Math.round(p.bpm * 10) / 10; fixPart(p); }
+    if (v > 0) { p.bpm = draft.parts[+card.dataset.i - 1].bpm * v / 100; fixPart(p); }
     syncDraft(); return;
   }
   p[f] = f === 'name' ? e.target.value : Number(String(e.target.value).replace(',', '.'));
