@@ -52,6 +52,8 @@ nav button[aria-current="true"]{color:var(--ink);border-top-color:var(--accent)}
 #status{color:var(--accent);font-weight:600;font-size:18px;min-height:25px;font-variant-numeric:tabular-nums}
 .tempo{display:flex;align-items:center;justify-content:center;gap:12px}
 .tempo .step{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:30px;line-height:1;flex:none}
+.steps{display:flex;flex-direction:column;gap:8px;flex:none}
+.tempo .step.s5{height:42px;border-radius:21px;font-family:var(--display);font-weight:600;font-size:20px}
 .bpmbox{text-align:center;min-width:0}
 #bpm{font-family:var(--display);font-weight:700;font-size:clamp(110px,30vw,230px);line-height:.86;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .bpmbox .unit{color:var(--mute);font-family:var(--display);font-size:20px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
@@ -132,6 +134,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .partcard .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sig{display:flex;gap:4px;align-items:center}
+.sig .btn{flex:none;padding:10px 10px}
 .acc{display:flex;flex-wrap:wrap;gap:6px}
 .acc button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:600;color:var(--mute)}
 .acc button.l2{border-color:var(--accent);color:var(--accent);border-width:3px}
@@ -165,9 +168,9 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     <h1 id="songTitle"></h1>
     <div id="status"></div>
     <div class="tempo">
-      <button class="step" id="bpmDown" type="button" aria-label="Bajar un BPM">−</button>
+      <div class="steps"><button class="step" id="bpmDown" type="button" aria-label="Bajar un BPM">−</button><button class="step s5" id="bpmDown5" type="button" aria-label="Bajar cinco BPM">−5</button></div>
       <div class="bpmbox"><div id="bpm">120</div><div class="unit">BPM <b id="sig">4/4</b></div></div>
-      <button class="step" id="bpmUp" type="button" aria-label="Subir un BPM">+</button>
+      <div class="steps"><button class="step" id="bpmUp" type="button" aria-label="Subir un BPM">+</button><button class="step s5" id="bpmUp5" type="button" aria-label="Subir cinco BPM">+5</button></div>
     </div>
     <div id="dots"></div>
     <div id="parts" hidden></div>
@@ -264,7 +267,7 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
       <label class="check" for="sOnly" style="align-self:end"><input type="checkbox" id="sOnly"><span>Solo la cuenta: parar al terminarla</span></label>
     </div>
     <div id="sParts" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="hint">El BPM cuenta cada tiempo del compás. Toca los círculos para cambiar cada tiempo: normal, acento o silencio. Para practicar solo con el contratiempo, activa Contratiempo y pon los tiempos en silencio. La transición acelera o frena poco a poco durante los últimos compases de una sección, para llegar al tempo de la siguiente justo en su primer tiempo. Con varias secciones, la última puede dejarse en 0 compases para que suene hasta parar.</div>
+    <div class="hint">El BPM cuenta cada tiempo del compás. Toca los círculos para cambiar cada tiempo: normal, acento o silencio. Para practicar solo con el contratiempo, activa Contratiempo y pon los tiempos en silencio. El porcentaje calcula el tempo de una sección a partir del de la anterior (150 % de 80 son 120 BPM); si después cambias la anterior, vuelve a escribirlo. La transición acelera o frena poco a poco durante los últimos compases de una sección, para llegar al tempo de la siguiente justo en su primer tiempo. Con varias secciones, la última puede dejarse en 0 compases para que suene hasta parar.</div>
     <button class="btn" id="sAddPart" type="button">+ Añadir sección con otro tempo o compás</button>
     <div class="dlg-foot">
       <span class="row"><button class="btn danger" id="sDel" type="button">Eliminar</button><button class="btn" id="sDup" type="button">Duplicar</button></span>
@@ -300,10 +303,10 @@ const fmtBpm = b => (Math.round(b * 10) / 10).toString().replace('.', ',');
 const STORE_KEY = 'claqueta.v1';
 const ACTIONS = [
   ['toggle', 'Iniciar / parar'], ['pause', 'Pausa / seguir'], ['next', 'Canción siguiente'], ['prev', 'Canción anterior'],
-  ['tap', 'Tap tempo'], ['bpmUp', 'Subir 1 BPM'], ['bpmDown', 'Bajar 1 BPM']
+  ['tap', 'Tap tempo'], ['bpmUp', 'Subir 1 BPM'], ['bpmDown', 'Bajar 1 BPM'], ['bpmUp5', 'Subir 5 BPM'], ['bpmDown5', 'Bajar 5 BPM']
 ];
 const DEFAULT_KEYS = { toggle: ['Space', 'Enter'], pause: ['p'], next: ['ArrowRight', 'PageDown'], prev: ['ArrowLeft', 'PageUp'], tap: ['t'], bpmUp: ['+'], bpmDown: ['-'] };
-const emptyMap = () => ({ toggle: [], pause: [], next: [], prev: [], tap: [], bpmUp: [], bpmDown: [] });
+const emptyMap = () => ({ toggle: [], pause: [], next: [], prev: [], tap: [], bpmUp: [], bpmDown: [], bpmUp5: [], bpmDown5: [] });
 
 function newPart(o) {
   const p = Object.assign({ name: '', bars: 0, bpm: 120, beats: 4, denom: 4, subdiv: 1, accents: null }, o || {});
@@ -525,6 +528,7 @@ function setBpm(v) {
   p.bpm = clamp(Math.round(v * 10) / 10, 30, 300); save();
   $('bpm').textContent = fmtBpm(p.bpm);
   renderParts(); renderSongs();
+  if (!run && !paused) $('status').textContent = songMeta(s);
 }
 function toggleOff() {
   const s = curSong(); if (!s) return;
@@ -556,6 +560,7 @@ function doAction(a) {
   else if (a === 'next') selectSong(db.currentSong + 1);
   else if (a === 'prev') selectSong(db.currentSong - 1);
   else if (a === 'tap') tap();
+  else if (s && (a === 'bpmUp5' || a === 'bpmDown5')) setBpm(Math.round((s.parts[viewPart] || s.parts[0]).bpm) + (a === 'bpmUp5' ? 5 : -5));
   else if (s && a === 'bpmUp') setBpm(Math.round((s.parts[viewPart] || s.parts[0]).bpm) + 1);
   else if (s && a === 'bpmDown') setBpm(Math.round((s.parts[viewPart] || s.parts[0]).bpm) - 1);
 }
@@ -703,6 +708,13 @@ function openEditor(i) {
   $('songDlg').showModal();
 }
 function opt(vals, cur, lab) { return vals.map(v => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + (lab ? lab(v) : v) + '</option>').join(''); }
+const pctOf = i => Math.round(draft.parts[i].bpm / draft.parts[i - 1].bpm * 1000) / 10;
+function syncDraft() {   // tras cambiar un tempo, refresca los BPM y porcentajes visibles sin redibujar el formulario
+  draft.parts.forEach((p, i) => {
+    const b = $('p' + i + 'bpm'), c = $('p' + i + 'pct');
+    if (b) b.value = p.bpm; if (c) c.value = pctOf(i);
+  });
+}
 function renderDraftParts() {
   const multi = draft.parts.length > 1;
   $('sParts').innerHTML = draft.parts.map((p, i) => {
@@ -712,8 +724,9 @@ function renderDraftParts() {
       '<div class="pgrid">' +
       (multi ? '<label class="field" for="' + id + 'name" style="grid-column:span 2">Nombre<input type="text" id="' + id + 'name" data-f="name" value="' + esc(p.name) + '" placeholder="Estrofa, estribillo…" autocomplete="off"></label>' +
         '<label class="field" for="' + id + 'bars" style="grid-column:span 2">Compases (0 = hasta parar)<input type="number" id="' + id + 'bars" data-f="bars" min="0" max="999" step="1" value="' + p.bars + '" inputmode="numeric"></label>' : '') +
-      '<label class="field" for="' + id + 'bpm">BPM<input type="number" id="' + id + 'bpm" data-f="bpm" min="30" max="300" step="0.1" value="' + p.bpm + '" inputmode="decimal"></label>' +
-      '<label class="field" for="' + id + 'beats">Compás<span class="sig"><select id="' + id + 'beats" data-f="beats">' + opt([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], p.beats) + '</select>/<select id="' + id + 'denom" data-f="denom" aria-label="Figura">' + opt([2,4,8,16], p.denom) + '</select></span></label>' +
+      '<div class="field" style="grid-column:span 2"><label for="' + id + 'bpm">BPM</label><span class="sig"><button type="button" class="btn" data-bpm="-5" aria-label="Bajar cinco BPM">−5</button><input type="number" id="' + id + 'bpm" data-f="bpm" min="30" max="300" step="0.1" value="' + p.bpm + '" inputmode="decimal"><button type="button" class="btn" data-bpm="5" aria-label="Subir cinco BPM">+5</button></span></div>' +
+      (i > 0 ? '<label class="field" for="' + id + 'pct" style="grid-column:span 2">% del tempo de la sección anterior<input type="number" id="' + id + 'pct" data-f="pct" min="10" max="1000" step="1" value="' + pctOf(i) + '" inputmode="decimal"></label>' : '') +
+      '<label class="field" for="' + id + 'beats" style="grid-column:span 2">Compás<span class="sig"><select id="' + id + 'beats" data-f="beats">' + opt([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], p.beats) + '</select>/<select id="' + id + 'denom" data-f="denom" aria-label="Figura">' + opt([2,4,8,16], p.denom) + '</select></span></label>' +
       '<label class="field" for="' + id + 'sub" style="grid-column:span 2">Subdivisión<select id="' + id + 'sub" data-f="subdiv">' + opt([1,2,3,4], p.subdiv, v => ['Sin subdividir','Corcheas (2 por tiempo)','Tresillos (3 por tiempo)','Semicorcheas (4 por tiempo)'][v - 1]) + '</select></label>' +
       (multi && i < draft.parts.length - 1 ? '<label class="field" for="' + id + 'ramp" style="grid-column:1/-1">Transición gradual al tempo de la sección siguiente: últimos compases (0 = cambio directo)<input type="number" id="' + id + 'ramp" data-f="ramp" min="0" max="999" step="1" value="' + p.ramp + '" inputmode="numeric"></label>' : '') +
       '</div><label class="check" for="' + id + 'off"><input type="checkbox" id="' + id + 'off" data-f="off"' + (p.off ? ' checked' : '') + '><span>Contratiempo: clic también en el «y» de cada tiempo</span></label>' +
@@ -724,15 +737,22 @@ $('sParts').addEventListener('change', e => {
   const f = e.target.dataset.f, card = e.target.closest('.partcard'); if (!f || !card) return;
   const p = draft.parts[+card.dataset.i];
   if (f === 'off') { p.off = e.target.checked; return; }
+  if (f === 'pct') {
+    const v = Number(String(e.target.value).replace(',', '.'));
+    if (v > 0) { p.bpm = draft.parts[+card.dataset.i - 1].bpm * v / 100; p.bpm = Math.round(p.bpm * 10) / 10; fixPart(p); }
+    syncDraft(); return;
+  }
   p[f] = f === 'name' ? e.target.value : Number(String(e.target.value).replace(',', '.'));
   fixPart(p);
   if (f === 'beats') renderDraftParts(); else if (f !== 'name') e.target.value = p[f];
+  if (f === 'bpm') syncDraft();
   if (f === 'bars') { const r = card.querySelector('[data-f=ramp]'); if (r) r.value = p.ramp; }
 });
 $('sParts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const card = b.closest('.partcard'), p = draft.parts[+card.dataset.i];
-  if (b.dataset.acc !== undefined) { const k = +b.dataset.acc; p.accents[k] = [1, 2, 0][([1, 2, 0].indexOf(p.accents[k]) + 1) % 3]; b.className = 'l' + p.accents[k]; }
+  if (b.dataset.bpm !== undefined) { p.bpm = Math.round(p.bpm) + (+b.dataset.bpm); fixPart(p); syncDraft(); b.blur(); }
+  else if (b.dataset.acc !== undefined) { const k = +b.dataset.acc; p.accents[k] = [1, 2, 0][([1, 2, 0].indexOf(p.accents[k]) + 1) % 3]; b.className = 'l' + p.accents[k]; }
   else if (b.dataset.rm !== undefined) { draft.parts.splice(+b.dataset.rm, 1); if (draft.parts.length === 1) draft.parts[0].bars = 0; renderDraftParts(); }
 });
 $('sAddPart').addEventListener('click', () => {
@@ -914,7 +934,7 @@ function showView(v) {
   if (v === 'setlist') renderSetlist(); else if (v === 'settings') renderSettings(); else renderLive();
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { showView(b.dataset.view); b.blur(); }));
-[['toggle', 'toggle'], ['pauseBtn', 'pause'], ['prev', 'prev'], ['next', 'next'], ['bpmUp', 'bpmUp'], ['bpmDown', 'bpmDown']].forEach(([id, a]) =>
+[['toggle', 'toggle'], ['pauseBtn', 'pause'], ['prev', 'prev'], ['next', 'next'], ['bpmUp', 'bpmUp'], ['bpmDown', 'bpmDown'], ['bpmUp5', 'bpmUp5'], ['bpmDown5', 'bpmDown5']].forEach(([id, a]) =>
   $(id).addEventListener('click', e => { ensureAudio(); doAction(a); e.currentTarget.blur(); }));
 $('tap').addEventListener('pointerdown', () => { ensureAudio(); tap(); });   // marcar al tocar, no al soltar
 $('offBtn').addEventListener('click', e => { ensureAudio(); toggleOff(); e.currentTarget.blur(); });
