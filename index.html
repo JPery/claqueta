@@ -41,6 +41,13 @@ main{flex:1;min-height:0;overflow-y:auto}
 nav{display:flex;border-top:1px solid var(--line);background:var(--panel)}
 nav button{flex:1;background:none;border:0;padding:14px 8px;font-family:var(--display);font-size:18px;
   font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:3px solid transparent}
+nav #helpBtn{flex:none;width:60px;padding:0;display:grid;place-items:center}
+#helpBtn span{width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:18px;text-transform:none;letter-spacing:0}
+.help h3{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:14px 0 4px}
+.help p,.help ul{margin:0 0 8px;max-width:65ch}
+.help ul{padding-left:20px}
+.help li{margin-bottom:4px}
+.help b{font-weight:600}
 nav button[aria-current="true"]{color:var(--ink);border-top-color:var(--accent)}
 
 /* ---------- Directo ---------- */
@@ -256,6 +263,7 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   <button type="button" data-view="live" aria-current="true">Directo</button>
   <button type="button" data-view="setlist">Setlist</button>
   <button type="button" data-view="settings">Ajustes</button>
+  <button type="button" id="helpBtn" aria-label="Manual de uso"><span>i</span></button>
 </nav>
 <div id="flash"></div>
 
@@ -292,6 +300,75 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
       <span class="row"><button class="btn" id="ioA" type="button"></button><button class="btn" id="ioB" type="button"></button></span>
       <span class="row"><button class="btn" id="ioClose" type="button">Cerrar</button><button class="btn primary" id="ioOk" type="button">Importar</button></span>
     </div>
+  </div>
+</dialog>
+
+<!-- Manual de uso -->
+<dialog id="helpDlg">
+  <div class="dlg help">
+    <div class="dlg-foot" style="align-items:center"><h2 style="margin:0">Manual de uso</h2><button class="btn" id="helpClose" type="button">Cerrar</button></div>
+    <div>
+      <h3>Para empezar</h3>
+      <p>Claqueta tiene tres pestañas: <b>Directo</b> para tocar, <b>Setlist</b> para preparar las canciones y <b>Ajustes</b> para el pedal, el sonido y las copias. Al abrir la app, toca la pantalla una vez: el navegador no deja sonar nada hasta ese primer toque.</p>
+
+      <h3>Directo</h3>
+      <ul>
+        <li><b>Iniciar / Parar</b> arranca la canción desde el principio y la detiene.</li>
+        <li><b>Pausa</b> detiene el clic y recuerda dónde iba. <b>Seguir</b> retoma desde el principio de ese compás, con la cuenta de entrada delante si la canción la tiene activada.</li>
+        <li><b>◀ y ▶</b> cambian de canción dentro del setlist. Abajo se ve cuál viene después.</li>
+        <li><b>− y +</b> cambian el tempo de uno en uno; <b>−5 y +5</b>, de cinco en cinco. El cambio queda guardado en la canción.</li>
+        <li><b>Tap tempo</b>: tócalo varias veces al pulso que quieras y el tempo se ajusta solo.</li>
+        <li><b>Contratiempo</b> añade un clic más grave en el «y» de cada tiempo. Se puede activar con el metrónomo en marcha.</li>
+        <li><b>Cuenta de entrada</b> activa o quita los compases de claqueta previos de esa canción.</li>
+        <li>Los círculos marcan el tiempo que suena. El borde ámbar indica un tiempo acentuado y el borde discontinuo, uno en silencio.</li>
+        <li>En canciones con varias secciones aparece una tira con todas ellas. Toca una para arrancar directamente ahí.</li>
+      </ul>
+
+      <h3>Setlists y canciones</h3>
+      <ul>
+        <li>En <b>Setlist</b> eliges el setlist activo, le cambias el nombre, creas uno nuevo o lo duplicas.</li>
+        <li>Toca una canción para llevarla a Directo. Las flechas ▲ y ▼ cambian el orden y <b>Editar</b> abre su ficha.</li>
+        <li>En la ficha se elige el tempo (BPM enteros, de 30 a 300), el compás, la subdivisión y la cuenta de entrada de 1 o 2 compases.</li>
+        <li><b>Solo la cuenta</b> hace sonar la entrada y se para, para temas que tocáis sin clic.</li>
+        <li>Toca los círculos de la ficha para cambiar cada tiempo: normal, acento o silencio.</li>
+        <li>Para borrar una canción o un setlist hay que tocar el botón dos veces seguidas.</li>
+      </ul>
+
+      <h3>Secciones y cambios de tempo</h3>
+      <ul>
+        <li><b>Añadir sección</b> divide la canción en partes con su propio tempo y compás. Cada una dura los compases que indiques; con 0 suena hasta que pares.</li>
+        <li><b>% del tempo de la sección anterior</b> calcula el tempo por ti: 150 % de 80 son 120 BPM. Si luego cambias la sección anterior, vuelve a escribirlo.</li>
+        <li><b>Transición gradual</b> acelera o frena poco a poco durante los últimos compases de una sección, y llega al tempo nuevo justo al empezar la siguiente.</li>
+        <li>Si todas las secciones tienen un número de compases, el metrónomo se para solo al terminar la última.</li>
+      </ul>
+
+      <h3>Pedal, teclado y MIDI</h3>
+      <ul>
+        <li>Un pedal Bluetooth pasapáginas funciona como un teclado. De serie: <b>Espacio</b> o <b>Intro</b> inician y paran, <b>→</b> y <b>Av Pág</b> pasan a la canción siguiente, <b>←</b> y <b>Re Pág</b> a la anterior, <b>P</b> pausa y <b>T</b> marca el tap tempo.</li>
+        <li>Para cambiarlo, ve a Ajustes, pulsa <b>Asignar</b> junto a la acción y después pisa el pedal o pulsa la tecla.</li>
+        <li>Para un controlador MIDI, pulsa <b>Activar MIDI</b>, acepta el permiso y asigna sus botones igual. Hace falta Chrome o Edge.</li>
+        <li>Los atajos no actúan mientras escribes en un campo o tienes abierta una ficha o este manual.</li>
+      </ul>
+
+      <h3>Ajustes</h3>
+      <ul>
+        <li><b>Sonido</b>: tres tipos de clic y volumen.</li>
+        <li><b>Al parar, pasar a la canción siguiente</b>: pensado para manejar todo el concierto con un solo pedal.</li>
+        <li><b>Destello</b>: un borde ámbar parpadea en el primer tiempo de cada compás.</li>
+        <li><b>Mantener la pantalla encendida</b> evita que el dispositivo se bloquee mientras la app está a la vista.</li>
+      </ul>
+
+      <h3>Copias y otros dispositivos</h3>
+      <p>Los setlists se guardan solo en este dispositivo y en este navegador. Para llevarlos a otro, usa <b>Exportar setlists</b> en Ajustes, copia el texto y pégalo con <b>Importar setlists</b> en el otro. Haz una copia antes de un concierto: borrar los datos del navegador borra también los setlists.</p>
+
+      <h3>Consejos para el directo</h3>
+      <ul>
+        <li>Instala la app desde el menú del navegador («Instalar aplicación») y ábrela una vez con conexión; después funciona sin red.</li>
+        <li>Usa auriculares o altavoz por cable. El audio por Bluetooth llega con retraso respecto a lo que tocáis.</li>
+        <li>Deja la app en primer plano y prueba el pedal antes de empezar.</li>
+      </ul>
+    </div>
+    <button class="btn primary" id="helpClose2" type="button">Entendido</button>
   </div>
 </dialog>
 
@@ -933,11 +1010,11 @@ $('ioOk').addEventListener('click', () => {
 /* ================= Arranque ================= */
 function showView(v) {
   ['live', 'setlist', 'settings'].forEach(id => { $(id).hidden = id !== v; });
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'true' : 'false'));
+  document.querySelectorAll('nav button[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'true' : 'false'));
   if (learn) endLearn();
   if (v === 'setlist') renderSetlist(); else if (v === 'settings') renderSettings(); else renderLive();
 }
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { showView(b.dataset.view); b.blur(); }));
+document.querySelectorAll('nav button[data-view]').forEach(b => b.addEventListener('click', () => { showView(b.dataset.view); b.blur(); }));
 [['toggle', 'toggle'], ['pauseBtn', 'pause'], ['prev', 'prev'], ['next', 'next'], ['bpmUp', 'bpmUp'], ['bpmDown', 'bpmDown'], ['bpmUp5', 'bpmUp5'], ['bpmDown5', 'bpmDown5']].forEach(([id, a]) =>
   $(id).addEventListener('click', e => { ensureAudio(); doAction(a); e.currentTarget.blur(); }));
 $('tap').addEventListener('pointerdown', () => { ensureAudio(); tap(); });   // marcar al tocar, no al soltar
@@ -947,6 +1024,8 @@ $('parts').addEventListener('click', e => {   // tocar una sección arranca dire
   const b = e.target.closest('[data-part]'); if (!b) return;
   ensureAudio(); start({ song: curSong(), part: +b.dataset.part, bar: 0 });
 });
+$('helpBtn').addEventListener('click', e => { $('helpDlg').showModal(); $('helpDlg').scrollTop = 0; e.currentTarget.blur(); });
+['helpClose', 'helpClose2'].forEach(id => $(id).addEventListener('click', () => $('helpDlg').close()));
 $('fs').addEventListener('click', e => {
   try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (err) {}
   e.currentTarget.blur();
